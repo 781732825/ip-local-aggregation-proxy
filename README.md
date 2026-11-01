@@ -506,7 +506,7 @@ socks5://user:pass@5.6.7.8:1080
 | HTTP 正常但 HTTPS 全挂 | 该源不放开 CONNECT，改用 `so=3` 的 SOCKS5 源并开 `prefer_socks5_for_https` |
 | 固定池检测结果全是「协议失败」，但这些代理在别处能用 | `check.canary` 在这台机器上不可达。开着 `check.canary_probe` 时这一轮会自动降级为「仅端口」并在进度里说明；否则把 canary 换成本机能直连的目标 |
 | 改了 `check.interval` 没变化 | 它低于 `check.min_interval`（默认 60 秒）会被抬到下限，启动时会有一条提示 |
-| 改了 `pool.health.fail_cooldown` 对动态池没效果 | 它不短于 `refresh.generation_ttl`（默认都是 60 秒），冷却到期时那一批 IP 已经整体过期了。启动时会有提示 |
+| 改了 `pool.health.fail_cooldown` 对动态池没效果 | 它不短于 `refresh.generation_ttl`（默认都是 60 秒），冷却到期时那一批 IP 已经整体过期了。启动时会有提示。**这是有意的**：调小它意味着同一个代次内重试一个已经证明不可用的 IP，而每次重试都要计费；短效供应商的 IP 通常活不过一分钟，重试几乎必然再失败。要更快恢复就调小它，代价是每次失败多一次计费 |
 | 面板打不开、控制台报 503 | 同时打开的标签页超过了 `server.admin.max_ws_conns`，关掉几个 |
 
 ## 控制台的传输层

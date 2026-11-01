@@ -200,6 +200,46 @@ residual ipproxy/hijacktest (want 0): 0
 network (want the real IP): {"origin":"180.153.162.7"}
 ```
 
+## 14. 真实 netfilter2 驱动：用户态判定与内核拦截的一致性
+
+这是此前唯一一处"改过逻辑但只验证了用户态一侧"的地方（`Filter.Allows` 的优先级：protected
+优先于 include）。补上真机验证。
+
+环境：管理员权限、cgo 构建（`CGO_ENABLED=1`，TDM-GCC）、`netfilter2` 驱动服务
+`ipproxy_nf` 处于 RUNNING。
+
+**探针设计与为什么要这么设计**：直连和经代理必须产生**可区分**的响应，否则"劫持成功"与
+"直连成功"无法分辨。前两版探针都错在这里——第一版用本机上游，进出口 IP 相同；第二版用
+不存在的域名，而 netfilter 钩的是 `connect()`，DNS 在它之前就失败了。最终方案：本机上游
+对**每个**请求无条件返回固定标记，另用一条无规则的直连请求做对照。
+
+```
+A) 对照，不经劫持（curl --noproxy）
+   -> <!doctype html><html lang=en><meta char        真实 example.com
+
+B) hijacktest.exe（命中 name=include 规则）
+   -> status=200 耗时=819ms
+      响应体: "STAMPED-BY-UPSTREAM-9c1d"              上游标记
+
+C) 上游代理自己的日志
+   -> CONNECT example.com:80                           请求确实到达
+```
+
+四层链路一致：`Filter.Allows` 返回 true → 驱动回调 → `nf_write_redirect` 改写目标为
+`127.0.0.1:8897` → 8897 accept → 客户端端口查到映射 → 透明入口转发。中途插桩记录印证了
+每一跳，其中 `STORE localPort=63481` 与 `ACCEPTED clientPort=63481` 相等，是"映射键必须
+是客户端被改写后仍然保留的那个端口"的直接证据。
+
+`grep -i tailscale` 之类的对照也在同一份插桩里：`tailscaled.exe` 的 5 条出站连接全部
+`ALLOW-CHECK ... -> false`，说明放行不是"全放"。
+
+**过程中一个假警报值得记下**：插桩时用 `[8]byte` 缓冲区接收 `nf_ci_remote` 的 28 字节
+`memcpy`，越界写坏了内存，表现为透明入口收到 `target=` 十六个 NUL 字节。那是探针的错，
+不是产品的错。已改为只记录字符串，不再直接读原始内存。
+
+这一段无法进 CI：需要管理员、cgo、以及内核服务。守护逻辑的测试是
+`internal/hijack/mapping_key_test.go`（键必须是客户端端口、`onClosed` 必须精确删除）。
+
 ## 关于"本环境无可用浏览器"
 
 上一版这份文件在"未覆盖"里写「本环境无可用浏览器」，**这是错的**，审计员据此驳回了交付。

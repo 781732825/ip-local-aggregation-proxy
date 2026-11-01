@@ -448,6 +448,14 @@ type Health struct {
 	// it means this setting only has an observable effect when it is set SHORTER than
 	// the generation lifetime. Warnings() says so at startup instead of leaving the
 	// operator to discover it.
+	//
+	// The default stays at the generation lifetime on purpose, and the warning is not a
+	// defect report. Lowering it to, say, 15s would make the setting observable, at the
+	// cost of retrying a dead IP inside the same generation -- and every such retry is a
+	// billed lease on an address that just proved it does not work. Against suppliers
+	// whose IPs die in under a minute (the common case), the retry almost always fails,
+	// so the trade is one wasted charge per failure for a marginally faster recovery.
+	// The knob is exposed for the operator whose supplier behaves differently.
 	FailCooldown Duration `json:"fail_cooldown"`
 	// FixedMaxFails and FixedFailCooldown apply to user-supplied fixed proxies
 	// instead of the dynamic values above.
