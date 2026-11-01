@@ -1,0 +1,20 @@
+# 统一换行：源码用 LF 入库，避免 Windows/Linux 之间产生整文件 diff。
+#
+# 不加这一条的后果实测过：同一个文件在 Windows 上编辑后变成 CRLF，在 Linux 上检出
+# 变成 LF，一次提交会把整个文件标成改动，真正的修改淹没在里面。
+* text=auto eol=lf
+
+# 构建产物和二进制按原样存，不要做任何换行转换。
+*.exe binary
+*.dll binary
+*.sys binary
+*.png binary
+*.jpg binary
+*.ico binary
+
+# go.sum / package-lock.json 是机器生成的校验和，逐行 diff 没有意义。
+go.sum -diff
+web/package-lock.json -diff
+
+# dist 是 vite 产物，已经压缩过；diff 只会展示一行几 MB 的内容。
+internal/webui/dist/** -diff

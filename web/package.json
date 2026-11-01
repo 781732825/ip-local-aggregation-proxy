@@ -1,0 +1,28 @@
+{
+  "name": "ipproxy-console",
+  "private": true,
+  "version": "2.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "node scripts/check-settings-form.mjs && node scripts/check-settings-coverage.mjs && vue-tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "check:settings-form": "node scripts/check-settings-form.mjs"
+  },
+  "dependencies": {
+    "echarts": "^5.5.1",
+    "naive-ui": "^2.39.0",
+    "pinia": "^2.2.2",
+    "vue": "^3.5.6",
+    "vue-router": "^4.4.5"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-vue": "^5.1.4",
+    "autoprefixer": "^10.6.2",
+    "postcss": "^8.5.32",
+    "tailwindcss": "^3.4.17",
+    "typescript": "~5.5.4",
+    "vite": "^5.4.8",
+    "vue-tsc": "^2.1.6"
+  }
+}

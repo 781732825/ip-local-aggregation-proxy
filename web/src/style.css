@@ -1,0 +1,376 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ---------------------------------------------------------------------------
+   Theme tokens.
+
+   Four complete palettes plus a system mode. Every colour used anywhere in the
+   console comes from here: the Tailwind utilities read these variables (see
+   tailwind.config.ts) and the Naive UI themeOverrides are generated from the same
+   values in src/theme/naive.ts. Defining a colour in two places is how the two
+   component systems start looking like two different applications.
+
+   The names are deliberately semantic (bg/panel/border/text/muted/primary/ok/...)
+   rather than literal (grey-800/blue-500), because a dark theme is not a light
+   theme with inverted hex values -- muted text in a dark theme needs a different
+   contrast ratio, and "ok" needs to be readable on a much darker background.
+--------------------------------------------------------------------------- */
+
+:root,
+[data-theme='light-blue'] {
+  color-scheme: light;
+  --bg: #f5f8fd;
+  --panel: #ffffff;
+  --panel-2: #f8fafd;
+  --border: #e3e9f2;
+  --text: #0f172a;
+  --muted: #64748b;
+  --primary: #2563eb;
+  --primary-soft: #eff4ff;
+  --primary-fg: #ffffff;
+  --ok: #15803d;
+  --ok-soft: #eefaf1;
+  --warn: #b45309;
+  --warn-soft: #fef6e7;
+  --danger: #b91c1c;
+  --danger-soft: #fdf1f1;
+  --shadow: 0 1px 2px rgb(15 23 42 / 0.04), 0 1px 3px rgb(15 23 42 / 0.06);
+}
+
+[data-theme='dark-navy'] {
+  color-scheme: dark;
+  --bg: #0b1220;
+  --panel: #111c31;
+  --panel-2: #0e1729;
+  --border: #22304a;
+  --text: #e6edf7;
+  --muted: #8ba0bd;
+  --primary: #4d8dff;
+  --primary-soft: #16233c;
+  --primary-fg: #08111f;
+  --ok: #4ade80;
+  --ok-soft: #12281c;
+  --warn: #fbbf24;
+  --warn-soft: #2a2110;
+  --danger: #f87171;
+  --danger-soft: #2b1417;
+  --shadow: none;
+}
+
+[data-theme='slate'] {
+  color-scheme: light;
+  --bg: #f2f4f7;
+  --panel: #fbfcfd;
+  --panel-2: #f6f8fa;
+  --border: #dbe2ea;
+  --text: #1f2933;
+  --muted: #6b7785;
+  --primary: #3f6f8f;
+  --primary-soft: #eaf1f6;
+  --primary-fg: #ffffff;
+  --ok: #2f6b46;
+  --ok-soft: #eef4f0;
+  --warn: #8a6220;
+  --warn-soft: #f7f2e8;
+  --danger: #96403d;
+  --danger-soft: #f6eeed;
+  --shadow: none;
+}
+
+[data-theme='dark-slate'] {
+  color-scheme: dark;
+  --bg: #14181d;
+  --panel: #1c2229;
+  --panel-2: #191f25;
+  --border: #2b333c;
+  --text: #dfe5eb;
+  --muted: #8d99a6;
+  --primary: #5b9bd5;
+  --primary-soft: #1f2933;
+  --primary-fg: #0c1116;
+  --ok: #6cc08a;
+  --ok-soft: #1b2620;
+  --warn: #d3a55c;
+  --warn-soft: #2a2418;
+  --danger: #d98080;
+  --danger-soft: #2a1c1c;
+  --shadow: none;
+}
+
+/* System mode: one data-theme value, resolved by the media query so the panel does
+   not have to re-render when the OS switches. The two blocks below must stay in
+   sync with light-blue / dark-navy above -- they exist so `data-theme="system"`
+   works without JavaScript listening to a media query. */
+@media (prefers-color-scheme: dark) {
+  [data-theme='system'] {
+    color-scheme: dark;
+    --bg: #0b1220;
+    --panel: #111c31;
+    --panel-2: #0e1729;
+    --border: #22304a;
+    --text: #e6edf7;
+    --muted: #8ba0bd;
+    --primary: #4d8dff;
+    --primary-soft: #16233c;
+    --primary-fg: #08111f;
+    --ok: #4ade80;
+    --ok-soft: #12281c;
+    --warn: #fbbf24;
+    --warn-soft: #2a2110;
+    --danger: #f87171;
+    --danger-soft: #2b1417;
+    --shadow: none;
+  }
+}
+
+@media (prefers-color-scheme: light) {
+  [data-theme='system'] {
+    color-scheme: light;
+    --bg: #f5f8fd;
+    --panel: #ffffff;
+    --panel-2: #f8fafd;
+    --border: #e3e9f2;
+    --text: #0f172a;
+    --muted: #64748b;
+    --primary: #2563eb;
+    --primary-soft: #eff4ff;
+    --primary-fg: #ffffff;
+    --ok: #15803d;
+    --ok-soft: #eefaf1;
+    --warn: #b45309;
+    --warn-soft: #fef6e7;
+    --danger: #b91c1c;
+    --danger-soft: #fdf1f1;
+    --shadow: 0 1px 2px rgb(15 23 42 / 0.04), 0 1px 3px rgb(15 23 42 / 0.06);
+  }
+}
+
+/* Density. Only spacing scales, never font size: shrinking text to fit more rows
+   is how a dense table becomes an unreadable one. */
+:root {
+  --row-py: 0.625rem;
+  --card-p: 1.25rem;
+  --gap: 0.875rem;
+}
+
+[data-density='compact'] {
+  --row-py: 0.375rem;
+  --card-p: 0.875rem;
+  --gap: 0.625rem;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#app {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Microsoft YaHei', Roboto,
+    'Helvetica Neue', Arial, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  -webkit-font-smoothing: antialiased;
+  font-size: 14px;
+}
+
+/* Report and print: keep the tables but drop the chrome. */
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: #fff;
+  }
+}
+
+@layer components {
+  .card {
+    @apply rounded-card border border-border bg-panel;
+    padding: var(--card-p);
+    box-shadow: var(--shadow);
+  }
+
+  .metric {
+    @apply rounded-card border border-border bg-panel;
+    padding: var(--card-p);
+  }
+
+  .metric-label {
+    @apply text-xs text-muted;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+
+  .metric-value {
+    @apply font-mono text-2xl font-semibold text-text;
+    line-height: 1.2;
+    margin-top: 0.375rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .metric-sub {
+    @apply text-xs text-muted;
+    margin-top: 0.25rem;
+  }
+
+  .page {
+    @apply mx-auto;
+    padding: 1.25rem 1.5rem 3rem;
+    max-width: 1600px;
+  }
+
+  .page-head {
+    @apply mb-4 flex flex-wrap items-baseline justify-between gap-4;
+  }
+
+  .page-title {
+    @apply m-0 text-xl font-semibold text-text;
+  }
+
+  .page-sub {
+    @apply m-0 mt-1 text-sm text-muted;
+    max-width: 90ch;
+    line-height: 1.65;
+  }
+
+  .btn {
+    @apply inline-flex items-center gap-1.5 rounded-lg border border-border bg-panel
+      px-3 py-1.5 text-sm text-text transition-colors;
+  }
+  .btn:hover:not(:disabled) {
+    @apply bg-panel-2;
+    border-color: var(--primary);
+  }
+  .btn:disabled {
+    @apply cursor-not-allowed opacity-50;
+  }
+
+  .btn-primary {
+    @apply border-transparent;
+    background: var(--primary);
+    color: var(--primary-fg);
+  }
+  .btn-primary:hover:not(:disabled) {
+    @apply opacity-90;
+    background: var(--primary);
+  }
+
+  .btn-danger {
+    @apply border-transparent;
+    background: var(--danger);
+    color: #fff;
+  }
+
+  .tag {
+    @apply inline-flex items-center rounded px-1.5 py-0.5 text-xs font-medium;
+  }
+
+  .input {
+    @apply w-full rounded-lg border border-border bg-panel-2 px-3 py-1.5 text-sm text-text;
+  }
+  .input:focus {
+    @apply outline-none;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px var(--primary-soft);
+  }
+
+  .table {
+    @apply w-full border-collapse text-sm;
+  }
+  .table th {
+    @apply border-b border-border text-left text-xs font-semibold text-muted;
+    padding: var(--row-py) 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+  }
+  .table td {
+    @apply border-b border-border text-text;
+    padding: var(--row-py) 0.75rem;
+  }
+  .table tbody tr:hover {
+    background: var(--panel-2);
+  }
+
+  .notice {
+    @apply rounded-lg px-3.5 py-2.5 text-sm;
+    border-left: 3px solid var(--warn);
+    background: var(--warn-soft);
+    line-height: 1.7;
+  }
+  .notice.info {
+    border-left-color: var(--primary);
+    background: var(--primary-soft);
+  }
+  .notice.danger {
+    border-left-color: var(--danger);
+    background: var(--danger-soft);
+  }
+  .notice.ok {
+    border-left-color: var(--ok);
+    background: var(--ok-soft);
+  }
+
+  .mono {
+    @apply font-mono;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .nav-item {
+    @apply flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm text-muted transition-colors;
+  }
+  .nav-item:hover {
+    @apply bg-panel-2 text-text;
+  }
+  .nav-item.active {
+    background: var(--primary-soft);
+    color: var(--primary);
+    font-weight: 600;
+  }
+}
+
+/* The only animation: "this value is changing". Everything else is static so a
+   long monitoring session is not a light show. */
+@keyframes pulse-soft {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.45;
+  }
+}
+
+.pulsing {
+  animation: pulse-soft 1.1s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pulsing {
+    animation: none;
+  }
+  * {
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Scrollbars: the console shows dense tables, and the default Windows scrollbar
+   eats horizontal room in a wide grid. */
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--border);
+  border-radius: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}

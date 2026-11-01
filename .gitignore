@@ -1,0 +1,49 @@
+# 本机配置含真实提取凭据，绝不入库。模板见 config.example.yaml。
+config.yaml
+
+# 构建产物
+/ipproxy.exe
+/ipproxy.exe~
+*.exe
+*.dll
+*.sys
+!internal/hijack/assets/*
+
+# 前端依赖。node_modules 体积大且可由 package-lock.json 还原。
+#
+# 注意：构建产物落在 internal/webui/dist（vite 的 outDir 指过去），它是
+# go:embed 的输入，必须入库。不要 ignore 它，否则干净检出无法编译。
+web/node_modules/
+node_modules/
+
+# 运行期数据
+logs/
+*.log
+stats.json
+
+# 参考资料与第三方源码：体积大、与构建无关，只在本地保留。
+SunnyNet/
+*.i64
+*.idb
+*.til
+
+# 编辑器与工具
+.vscode/
+.idea/
+.pi/
+.unipi/
+
+# 运行期数据：含真实提取源凭据与面板密码哈希，绝不能入库。
+# 之前漏了这里和上面几条，是因为 .gitignore 只挡住了 config.yaml ——
+# 数据库是之后才引入的，改存储时没人回头补规则。
+ipproxy.db
+ipproxy.db-journal
+ipproxy.db-wal
+ipproxy.db-shm
+ipproxy.lock
+fixed_proxies.txt
+
+# 调试遗留物：不是本项目的产物，也不该跟着代码走。
+# proxies.txt 是手工测试用的固定池片段，mitm_mcp_traffic.db 是抓包工具留下的数据库。
+proxies.txt
+mitm_mcp_traffic.db
