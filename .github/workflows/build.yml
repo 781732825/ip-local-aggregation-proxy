@@ -14,9 +14,6 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - os: ubuntu-latest
-            suffix: linux-amd64
-            ext: ""
           - os: windows-latest
             suffix: windows-amd64
             ext: ".exe"
