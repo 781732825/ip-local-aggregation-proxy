@@ -1,0 +1,44 @@
+name: Auto Build
+on:
+  push:
+    branches: [master, main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: auto-build-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            suffix: linux-amd64
+            ext: ""
+          - os: windows-latest
+            suffix: windows-amd64
+            ext: ".exe"
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: stable
+          cache: true
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Build frontend (web)
+        working-directory: web
+        run: |
+          npm install
+          npm run build
+      - run: mkdir -p dist
+      - run: go build -trimpath -ldflags "-s -w" -o dist/ipproxy-${{ matrix.suffix }}${{ matrix.ext }} ./cmd/ipproxy
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ipproxy-${{ github.sha }}
+          path: dist/
+          if-no-files-found: error
